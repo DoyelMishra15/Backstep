@@ -1,0 +1,135 @@
+{
+  "id": "c12_unstable_baseline",
+  "title": "Old version is not repeatable",
+  "description": "The old operation stamps the real clock, so B and B' differ. The verdict for updated_at is inconclusive.",
+  "seeds": [
+    {
+      "pk": "ORDER#1001",
+      "status": "paid",
+      "address": {
+        "street": "12 MG Road",
+        "city": "Pune",
+        "zip": "411001"
+      },
+      "items": [
+        {
+          "sku": "A1",
+          "qty": 1,
+          "price": 250
+        }
+      ],
+      "total": 250,
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "new_event": {
+    "op": "set_status",
+    "pk": "ORDER#1001",
+    "status": "shipped"
+  },
+  "old_event": {
+    "op": "set_address_clock",
+    "pk": "ORDER#1001",
+    "address": {
+      "street": "7 FC Road",
+      "city": "Pune",
+      "zip": "411004"
+    }
+  },
+  "declarations": {
+    "volatile": {},
+    "derived": {}
+  },
+  "expected": {
+    "unsafe": {
+      "verdict": "INCONCLUSIVE",
+      "cause": "UNSTABLE_BASELINE",
+      "findings": {
+        "updated_at": "INCONCLUSIVE"
+      },
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "$volatile"
+            },
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {
+              "status": "shipped"
+            },
+            "remove": []
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "status": "shipped",
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "$volatile"
+            },
+            "remove": []
+          }
+        }
+      }
+    },
+    "corrected": {
+      "verdict": "INCONCLUSIVE",
+      "cause": "UNSTABLE_BASELINE",
+      "findings": {
+        "updated_at": "INCONCLUSIVE"
+      },
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "$volatile"
+            },
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {
+              "status": "shipped"
+            },
+            "remove": []
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "status": "shipped",
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "$volatile"
+            },
+            "remove": []
+          }
+        }
+      }
+    }
+  }
+}

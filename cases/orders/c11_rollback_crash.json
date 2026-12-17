@@ -1,0 +1,95 @@
+{
+  "id": "c11_rollback_crash",
+  "title": "Old version crashes only on new data",
+  "description": "The old label operation works on the original data but raises on status gift_hold.",
+  "seeds": [
+    {
+      "pk": "ORDER#1001",
+      "status": "paid",
+      "address": {
+        "street": "12 MG Road",
+        "city": "Pune",
+        "zip": "411001"
+      },
+      "items": [
+        {
+          "sku": "A1",
+          "qty": 1,
+          "price": 250
+        }
+      ],
+      "total": 250,
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "new_event": {
+    "op": "set_status",
+    "pk": "ORDER#1001",
+    "status": "gift_hold"
+  },
+  "old_event": {
+    "op": "label",
+    "pk": "ORDER#1001"
+  },
+  "declarations": {
+    "volatile": {},
+    "derived": {}
+  },
+  "expected": {
+    "unsafe": {
+      "verdict": "ROLLBACK_CRASH",
+      "cause": "OLD_VERSION_FAILS_ON_NEW_DATA",
+      "findings": {},
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {},
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {
+              "status": "gift_hold"
+            },
+            "remove": []
+          }
+        },
+        "R": {
+          "error": "KeyError"
+        }
+      }
+    },
+    "corrected": {
+      "verdict": "PRESERVED",
+      "cause": null,
+      "findings": {},
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {},
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {
+              "status": "gift_hold"
+            },
+            "remove": []
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "status": "gift_hold"
+            },
+            "remove": []
+          }
+        }
+      }
+    }
+  }
+}

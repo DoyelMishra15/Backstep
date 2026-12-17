@@ -1,0 +1,137 @@
+{
+  "id": "c04_removed_value_restored",
+  "title": "Removed promo code restored from history",
+  "description": "The new version removes promo_code. The old version restores it from promo_history.",
+  "seeds": [
+    {
+      "pk": "ORDER#1001",
+      "status": "paid",
+      "address": {
+        "street": "12 MG Road",
+        "city": "Pune",
+        "zip": "411001"
+      },
+      "items": [
+        {
+          "sku": "A1",
+          "qty": 1,
+          "price": 250
+        }
+      ],
+      "total": 250,
+      "updated_at": "2026-01-01T00:00:00Z",
+      "promo_code": "SAVE10",
+      "promo_history": [
+        "SAVE10"
+      ]
+    }
+  ],
+  "new_event": {
+    "op": "clear_promo",
+    "pk": "ORDER#1001"
+  },
+  "old_event": {
+    "op": "set_address",
+    "pk": "ORDER#1001",
+    "address": {
+      "street": "7 FC Road",
+      "city": "Pune",
+      "zip": "411004"
+    },
+    "now": "2026-01-03T00:00:00Z"
+  },
+  "declarations": {
+    "volatile": {},
+    "derived": {}
+  },
+  "expected": {
+    "unsafe": {
+      "verdict": "POTENTIAL_REVERT",
+      "cause": null,
+      "findings": {
+        "promo_code": "POTENTIAL_REVERT"
+      },
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {},
+            "remove": [
+              "promo_code"
+            ]
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        }
+      }
+    },
+    "corrected": {
+      "verdict": "PRESERVED",
+      "cause": null,
+      "findings": {},
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {},
+            "remove": [
+              "promo_code"
+            ]
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": [
+              "promo_code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

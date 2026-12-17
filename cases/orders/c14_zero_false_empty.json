@@ -1,0 +1,140 @@
+{
+  "id": "c14_zero_false_empty",
+  "title": "False, zero and empty string are real values",
+  "description": "The new version stores false, 0 and an empty string. Losing them is a loss, not 'nothing'.",
+  "seeds": [
+    {
+      "pk": "ORDER#1001",
+      "status": "paid",
+      "address": {
+        "street": "12 MG Road",
+        "city": "Pune",
+        "zip": "411001"
+      },
+      "items": [
+        {
+          "sku": "A1",
+          "qty": 1,
+          "price": 250
+        }
+      ],
+      "total": 250,
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "new_event": {
+    "op": "set_flags",
+    "pk": "ORDER#1001"
+  },
+  "old_event": {
+    "op": "set_address",
+    "pk": "ORDER#1001",
+    "address": {
+      "street": "7 FC Road",
+      "city": "Pune",
+      "zip": "411004"
+    },
+    "now": "2026-01-03T00:00:00Z"
+  },
+  "declarations": {
+    "volatile": {},
+    "derived": {}
+  },
+  "expected": {
+    "unsafe": {
+      "verdict": "POTENTIAL_DROP",
+      "cause": null,
+      "findings": {
+        "gift_wrap": "POTENTIAL_DROP",
+        "loyalty_points": "POTENTIAL_DROP",
+        "gift_message": "POTENTIAL_DROP"
+      },
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {
+              "gift_wrap": false,
+              "loyalty_points": 0,
+              "gift_message": ""
+            },
+            "remove": []
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        }
+      }
+    },
+    "corrected": {
+      "verdict": "PRESERVED",
+      "cause": null,
+      "findings": {},
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {
+              "gift_wrap": false,
+              "loyalty_points": 0,
+              "gift_message": ""
+            },
+            "remove": []
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "gift_wrap": false,
+              "loyalty_points": 0,
+              "gift_message": "",
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        }
+      }
+    }
+  }
+}

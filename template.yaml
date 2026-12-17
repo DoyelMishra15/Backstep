@@ -1,0 +1,162 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Backstep - counterfactual rollback preservation checker (scratch table, target function, runner)
+
+Parameters:
+  AppLabel:
+    Type: String
+    Default: v1
+    AllowedValues: [v1, v1p, v2]
+    Description: Which sample app variant is deployed as the next published version
+  TargetReservedConcurrency:
+    Type: Number
+    Default: 1
+    Description: Reserved concurrency for target and runner. Use 0 to skip it (new accounts may have too little unreserved concurrency).
+    MinValue: 0
+    MaxValue: 1
+
+Conditions:
+  UseReserved: !Not [!Equals [!Ref TargetReservedConcurrency, 0]]
+
+Resources:
+  ScratchTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+      Tags:
+        - {Key: backstep-scratch, Value: 'true'}
+        - {Key: backstep-stack, Value: !Ref AWS::StackName}
+
+  ResultsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      LifecycleConfiguration:
+        Rules:
+          - {Id: expire-results, Status: Enabled, ExpirationInDays: 7}
+      Tags:
+        - {Key: backstep-stack, Value: !Ref AWS::StackName}
+
+  TargetLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-target
+      RetentionInDays: 7
+
+  RunnerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-runner
+      RetentionInDays: 7
+
+  TargetRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: 'sts:AssumeRole'}
+      Policies:
+        - PolicyName: target
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+                Resource: !GetAtt ScratchTable.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-target:*'
+
+  RunnerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: 'sts:AssumeRole'}
+      Policies:
+        - PolicyName: runner
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:Scan, dynamodb:DescribeTable, dynamodb:ListTagsOfResource]
+                Resource: !GetAtt ScratchTable.Arn
+              - Effect: Allow
+                Action: [lambda:InvokeFunction, lambda:GetFunctionConfiguration]
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-target'
+                  - !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-target:*'
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource: !Sub '${ResultsBucket.Arn}/*'
+              - Effect: Allow  # without ListBucket a missing key returns 403 instead of 404
+                Action: s3:ListBucket
+                Resource: !GetAtt ResultsBucket.Arn
+                Condition:
+                  StringLike:
+                    's3:prefix': ['inputs/*', 'runs/*', 'rejections/*']
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-runner:*'
+
+  TargetFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: TargetLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-target
+      CodeUri: app/current/
+      Handler: app.handler
+      Runtime: python3.12
+      Timeout: 10
+      MemorySize: 128
+      Role: !GetAtt TargetRole.Arn
+      ReservedConcurrentExecutions: !If [UseReserved, 1, !Ref AWS::NoValue]
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ScratchTable
+          APP_LABEL: !Ref AppLabel
+
+  RunnerFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: RunnerLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-runner
+      CodeUri: src/
+      Handler: backstep.runner.lambda_handler
+      Runtime: python3.12
+      Timeout: 900
+      MemorySize: 256
+      Role: !GetAtt RunnerRole.Arn
+      ReservedConcurrentExecutions: !If [UseReserved, 1, !Ref AWS::NoValue]
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+        MaximumEventAgeInSeconds: 60
+      Environment:
+        Variables:
+          TARGET_FUNCTION_NAME: !Sub ${AWS::StackName}-target
+          SCRATCH_TABLE_NAME: !Ref ScratchTable
+          SCRATCH_TABLE_ARN: !GetAtt ScratchTable.Arn
+          RESULTS_BUCKET: !Ref ResultsBucket
+          TARGET_TIMEOUT_SECONDS: '10'
+
+Outputs:
+  TableName: {Value: !Ref ScratchTable}
+  TableArn: {Value: !GetAtt ScratchTable.Arn}
+  ResultsBucket: {Value: !Ref ResultsBucket}
+  TargetFunctionName: {Value: !Sub '${AWS::StackName}-target'}
+  RunnerFunctionName: {Value: !Sub '${AWS::StackName}-runner'}

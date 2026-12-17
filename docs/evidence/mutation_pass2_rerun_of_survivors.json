@@ -1,0 +1,114 @@
+{
+  "killed": 61,
+  "total": 73,
+  "survivors": [
+    {
+      "file": "compare.py",
+      "site": 57,
+      "mutation": "if-true at line 479",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 23.94s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 65,
+      "mutation": "const at line 137",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 22.47s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 66,
+      "mutation": "const at line 172",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 21.99s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 114,
+      "mutation": "bool at line 411",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 21.71s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 150,
+      "mutation": "bool at line 463",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 22.05s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 5,
+      "mutation": "if-false at line 63",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 22.15s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 11,
+      "mutation": "if-false at line 77",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 22.41s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 15,
+      "mutation": "if-false at line 90",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 22.18s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 177,
+      "mutation": "cmp at line 79",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 21.63s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 219,
+      "mutation": "const at line 176",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 21.66s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 250,
+      "mutation": "if-false at line 107",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 21.88s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 54,
+      "mutation": "bool at line 78",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 21.62s"
+      ]
+    }
+  ]
+}

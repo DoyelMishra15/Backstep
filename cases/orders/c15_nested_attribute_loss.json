@@ -1,0 +1,143 @@
+{
+  "id": "c15_nested_attribute_loss",
+  "title": "Nested attribute lost inside a map",
+  "description": "The new version adds address.landmark. The old version replaces the whole address map.",
+  "seeds": [
+    {
+      "pk": "ORDER#1001",
+      "status": "paid",
+      "address": {
+        "street": "12 MG Road",
+        "city": "Pune",
+        "zip": "411001"
+      },
+      "items": [
+        {
+          "sku": "A1",
+          "qty": 1,
+          "price": 250
+        }
+      ],
+      "total": 250,
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "new_event": {
+    "op": "set_landmark",
+    "pk": "ORDER#1001",
+    "landmark": "Near temple"
+  },
+  "old_event": {
+    "op": "set_address",
+    "pk": "ORDER#1001",
+    "address": {
+      "street": "7 FC Road",
+      "city": "Pune",
+      "zip": "411004"
+    },
+    "now": "2026-01-03T00:00:00Z"
+  },
+  "declarations": {
+    "volatile": {},
+    "derived": {}
+  },
+  "expected": {
+    "unsafe": {
+      "verdict": "POTENTIAL_DROP",
+      "cause": null,
+      "findings": {
+        "address.landmark": "POTENTIAL_DROP"
+      },
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "12 MG Road",
+                "city": "Pune",
+                "zip": "411001",
+                "landmark": "Near temple"
+              }
+            },
+            "remove": []
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        }
+      }
+    },
+    "corrected": {
+      "verdict": "PRESERVED",
+      "cause": null,
+      "findings": {},
+      "excluded": [],
+      "states": {
+        "B": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        },
+        "W": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "12 MG Road",
+                "city": "Pune",
+                "zip": "411001",
+                "landmark": "Near temple"
+              }
+            },
+            "remove": []
+          }
+        },
+        "R": {
+          "ORDER#1001": {
+            "set": {
+              "address": {
+                "street": "7 FC Road",
+                "city": "Pune",
+                "zip": "411004",
+                "landmark": "Near temple"
+              },
+              "updated_at": "2026-01-03T00:00:00Z"
+            },
+            "remove": []
+          }
+        }
+      }
+    }
+  }
+}

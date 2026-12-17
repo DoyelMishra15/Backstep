@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backstep report {{ r.run_id }}</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mute:#605f5a;--line:#dcdad3;--bad:#b3261e;--badbg:#fdecea;--warn:#8a5a00;--warnbg:#fff4d6;--ok:#1b6b3a;--okbg:#e3f4e8;--info:#2b4a8b;--infobg:#e6edfb;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#171715;--card:#201f1d;--ink:#ecebe6;--mute:#a7a59d;--line:#3a3935;--bad:#ff9a92;--badbg:#3a1f1d;--warn:#f0c36a;--warnbg:#3a2f12;--ok:#7fd49c;--okbg:#17301f;--info:#a5bdf2;--infobg:#1d2740}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 12px}h3{font-size:15px;margin:0}
+code,.mono{font-family:var(--mono);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.banner{border-radius:10px;padding:16px 18px;border:1px solid var(--line)}
+.banner.FAIL{background:var(--badbg);border-color:var(--bad)}.banner.PASS{background:var(--okbg);border-color:var(--ok)}
+.banner.NEEDS_ACKNOWLEDGEMENT,.banner.INCOMPLETE{background:var(--warnbg);border-color:var(--warn)}
+.banner strong{font-size:18px}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.v-POTENTIAL_DROP,.v-POTENTIAL_REVERT,.v-POTENTIAL_OVERWRITE,.v-ROLLBACK_CRASH{color:var(--bad);background:var(--badbg)}
+.v-REVIEW_REQUIRED{color:var(--warn);background:var(--warnbg)}.v-INCONCLUSIVE{color:var(--info);background:var(--infobg)}.v-PRESERVED{color:var(--ok);background:var(--okbg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.meta dl{margin:0}.meta dt{color:var(--mute);font-size:12px}.meta dd{margin:0 0 6px;word-break:break-all}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.cell{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.cell b{display:block;font-size:12px;color:var(--mute)}.cell.hl{border-color:var(--bad);background:var(--badbg)}
+.cell span{font-family:var(--mono);font-size:13px;word-break:break-word}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}th{color:var(--mute);font-weight:600}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute)}pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:12px}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media print{body{background:#fff}.card{break-inside:avoid}}
+td,th{overflow-wrap:anywhere}
+@media (max-width:640px){table{display:block;max-width:100%;overflow-x:auto}pre{max-width:100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>Backstep rollback report</h1>
+<p class="mute">Run <code>{{ r.run_id }}</code>{% if r.pair_label %} &middot; pair <strong>{{ r.pair_label }}</strong>{% endif %} &middot; {{ r.started_at }}{% if r.finished_at %} to {{ r.finished_at }}{% endif %} &middot; state {{ r.state }}</p>
+
+{% if r.environment != 'aws' %}<div class="banner INCOMPLETE" role="note"><strong>{{ 'OFFLINE SIMULATION' if r.environment == 'offline-simulation' else 'EMULATOR RUN' }}</strong>
+  <p>{{ 'These results come from in-memory fakes.' if r.environment == 'offline-simulation' else 'These results come from the moto AWS emulator.' }} They are not evidence about real DynamoDB or Lambda behaviour.</p></div>{% endif %}
+<div class="banner {{ r.gate.decision }}" role="status">
+  <strong>Gate: {{ r.gate.decision.replace('_', ' ') }}</strong>
+  {% if r.gate.reasons %}<ul>{% for reason in r.gate.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+  {% elif r.gate.decision == 'PASS' %}<p>No potential loss, crash or unacknowledged review items in the tested cases. This does not prove the rollback is safe.</p>{% endif %}
+</div>
+
+<div class="chips">
+{% for name, count in r.counts.items() %}{% if count %}<span class="badge v-{{ name }}">{{ name.replace('_', ' ') }}: {{ count }}</span>{% endif %}{% endfor %}
+</div>
+
+<h2>Versions under test</h2>
+<div class="meta">
+{% for label, v in (('Old version (rolled back to)', r.versions.old), ('New version (rolled back from)', r.versions.new)) %}
+<div class="card"><h3>{{ label }}</h3><dl>
+<dt>Function and version</dt><dd class="mono">{{ r.function.name }}:{{ v.number }}</dd>
+<dt>Code hash (SHA-256)</dt><dd class="mono">{{ v.code_sha256 }}</dd>
+<dt>Configuration fingerprint</dt><dd class="mono">{{ v.config_fingerprint[:24] }}&hellip;</dd>
+<dt>Runtime, memory, timeout</dt><dd>{{ v.runtime }}, {{ v.memory_mb }} MB, {{ v.timeout_s }} s</dd>
+{% if v.app_label %}<dt>Label</dt><dd>{{ v.app_label }}</dd>{% endif %}
+<dt>Last modified</dt><dd>{{ v.last_modified }}</dd>
+</dl></div>
+{% endfor %}
+<div class="card"><h3>Scratch table</h3><dl>
+<dt>Name</dt><dd class="mono">{{ r.table.name }}</dd><dt>Scratch tag verified</dt><dd>{{ 'yes' if r.table.tag_verified else 'no' }}</dd>
+<dt>Cases hash</dt><dd class="mono">{{ r.cases_hash[:24] }}&hellip;</dd></dl></div>
+</div>
+{% if r.warnings %}<div class="card"><strong>Warnings</strong><ul>{% for w in r.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+
+<h2>Findings</h2>
+{% set shown = namespace(n=0) %}
+{% for c in r.cases %}{% for f in c.result.findings if f.verdict not in ('PRESERVED',) %}{% set shown.n = shown.n + 1 %}
+<div class="card">
+  <h3><span class="badge v-{{ f.verdict }}">{{ f.verdict.replace('_', ' ') }}</span> &nbsp;<span class="mono">{{ f.path or '(whole item)' }}</span> <span class="mute small">in {{ c.case.title }}</span></h3>
+  <p>{{ f.explanation }}</p>
+  <div class="strip">
+    {% for label in ['I', 'B', "B'", 'W', 'R'] if label in f['values'] %}<div class="cell {% if label == 'R' and f.verdict in ('POTENTIAL_DROP','POTENTIAL_REVERT','POTENTIAL_OVERWRITE') %}hl{% endif %}"><b>{{ {'I':'I &middot; original','B':'B &middot; old on original',"B'":"B' &middot; repeat",'W':'W &middot; new version wrote','R':'R &middot; old after new'}.get(label, label)|safe }}</b><span>{{ f['values'][label] }}</span></div>{% endfor %}
+  </div>
+  <p class="small mute">Rule <code>{{ f.rule }}</code>{% if f.cause %} &middot; cause <code>{{ f.cause }}</code>{% endif %}{% if f.would_be %} &middot; would be <code>{{ f.would_be }}</code>{% endif %}</p>
+  <details><summary>Events and how to reproduce</summary>
+    <p class="small">New event (<code>{{ r.versions.new.number }}</code>) <code>{{ c.case.new_event | tojson }}</code><br>Old event (<code>{{ r.versions.old.number }}</code>) <code>{{ c.case.old_event | tojson }}</code></p>
+    <p class="small">Run <code>backstep run --old {{ r.versions.old.number }} --new {{ r.versions.new.number }} --only {{ c.case.id }}</code></p>
+  </details>
+</div>
+{% endfor %}{% if c.result.verdict in ('ROLLBACK_CRASH', 'INCONCLUSIVE') and not c.result.findings %}{% set shown.n = shown.n + 1 %}
+<div class="card"><h3><span class="badge v-{{ c.result.verdict }}">{{ c.result.verdict.replace('_', ' ') }}</span> &nbsp;{{ c.case.title }} <span class="mute small">({{ c.result.cause }})</span></h3>{% for n in c.result.notes %}<p>{{ n }}</p>{% endfor %}</div>
+{% endif %}{% endfor %}
+{% if shown.n == 0 %}<div class="card">No findings other than preserved values.</div>{% endif %}
+
+<h2>All cases</h2>
+<div class="card"><table>
+<tr><th>Case</th><th>Verdict</th><th>Cause</th><th>Units compared</th></tr>
+{% for c in r.cases %}<tr><td>{{ c.case.title }}<div class="mute small mono">{{ c.case.id }}</div></td><td><span class="badge v-{{ c.result.verdict }}">{{ c.result.verdict.replace('_', ' ') }}</span></td><td>{{ c.result.cause or '' }}</td><td>{{ c.result.units_compared }}</td></tr>{% endfor %}
+</table></div>
+
+<h2>Execution timeline</h2>
+{% for c in r.cases %}<details class="card"><summary>{{ c.case.title }} &middot; {{ c.invocations|length }} invocations &middot; {{ '%.1f'|format(c.duration_s) }} s</summary>
+<table><tr><th>Step</th><th>Version</th><th>Executed</th><th>Request id</th><th>ms</th><th>Result</th></tr>
+{% for i in c.invocations %}<tr><td>{{ i.step }}</td><td>{{ i.version }}</td><td>{{ i.executed_version }}</td><td class="mono small">{{ i.request_id }}</td><td>{{ i.duration_ms }}</td><td>{{ 'ok' if i.ok else (i.error_message or i.function_error) }}</td></tr>{% endfor %}</table></details>{% endfor %}
+
+<h2>Excluded and declared paths</h2>
+{% set ex = namespace(n=0) %}<div class="card"><table><tr><th>Case</th><th>Path</th><th>Kind</th><th>Reason</th><th>I &rarr; W &rarr; R</th></tr>
+{% for c in r.cases %}{% for e in c.result.excluded %}{% set ex.n = ex.n + 1 %}<tr><td class="mono small">{{ c.case.id }}</td><td class="mono">{{ e.path }}</td><td>{{ e.kind }}</td><td>{{ e.reason }}</td><td class="mono small">{{ e['values']['I'] }} &rarr; {{ e['values']['W'] }} &rarr; {{ e['values']['R'] }}</td></tr>{% endfor %}
+{% for dpath, reason in c.case.declarations.derived.items() %}{% set ex.n = ex.n + 1 %}<tr><td class="mono small">{{ c.case.id }}</td><td class="mono">{{ dpath }}</td><td>derived (compared, capped at review)</td><td>{{ reason }}</td><td></td></tr>{% endfor %}{% endfor %}
+{% if ex.n == 0 %}<tr><td colspan="5" class="mute">None declared.</td></tr>{% endif %}</table></div>
+
+{% if r.not_run %}<h2>Not run</h2><div class="card">{{ r.not_run | join(', ') }}</div>{% endif %}
+
+<h2 id="integrity">Run integrity</h2>
+<div class="card">
+{% if r.integrity.attempt_id %}<p class="small mute">Produced by attempt <code>{{ r.integrity.attempt_id }}</code>{% if r.integrity.resumed_cases %}; {{ r.integrity.resumed_cases|length }} case(s) reused from earlier attempt(s) of this run{% endif %}.</p>{% endif %}
+{% if r.integrity.manifest and r.integrity.manifest.data.old.function_arn %}<p class="small mute">Bound versions: old <code>{{ r.integrity.manifest.data.old.function_arn }}</code> (revision <code>{{ r.integrity.manifest.data.old.revision_id }}</code>), new <code>{{ r.integrity.manifest.data.new.function_arn }}</code> (revision <code>{{ r.integrity.manifest.data.new.revision_id }}</code>).</p>{% endif %}
+{% if r.integrity.manifest %}<dl class="meta" style="display:block"><dt>Manifest digest (binds versions, code hashes, test inputs, settings and engine)</dt><dd class="mono">{{ r.integrity.manifest.digest }}</dd></dl>{% endif %}
+<p class="small mute">Results written under a different manifest are rejected on resume. Environment: <strong>{{ r.environment }}</strong>. Table lease: {{ r.integrity.lease.kind if r.integrity.lease else 'none' }}{% if r.integrity.lease %}, owner <code>{{ r.integrity.lease.owner }}</code>, {{ r.integrity.lease.lease_seconds }} s{% endif %}.</p>
+{% if r.integrity.resumed_cases %}<p>Resumed from stored results (bound to the same manifest): <code>{{ r.integrity.resumed_cases | join(', ') }}</code></p>{% endif %}
+{% if r.integrity.errors %}<ul>{% for e in r.integrity.errors %}<li><strong>{{ e }}</strong></li>{% endfor %}</ul>{% endif %}
+<table><tr><th>Case</th><th>Table verified empty after case</th><th>Detail</th></tr>
+{% for cid, c in r.integrity.cleanup.items() %}<tr><td class="mono small">{{ cid }}</td><td>{{ 'yes' if c and c.verified_empty else 'NO' }}</td><td>{{ c.error if c and c.error else '' }}</td></tr>{% endfor %}</table>
+</div>
+
+<h2>Verdict legend</h2>
+<div class="card"><table>{% for name, text in r.verdict_legend.items() %}<tr><td><span class="badge v-{{ name }}">{{ name.replace('_', ' ') }}</span></td><td>{{ text }}</td></tr>{% endfor %}</table></div>
+
+<h2>Testing boundaries</h2>
+<div class="card"><p>{{ r.bounds }}</p><ul>{% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+<p class="small mute">Backstep engine {{ r.engine_version }}, report schema {{ r.schema_version }}.</p></div>
+</main>
+</body>
+</html>

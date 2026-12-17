@@ -1,0 +1,663 @@
+{
+  "killed": 423,
+  "total": 496,
+  "survivors": [
+    {
+      "file": "compare.py",
+      "site": 13,
+      "mutation": "if-false at line 336",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.78s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 15,
+      "mutation": "if-false at line 338",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.42s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 19,
+      "mutation": "if-false at line 342",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 28.41s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 41,
+      "mutation": "bool at line 342",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 27.09s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 57,
+      "mutation": "if-true at line 479",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.36s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 62,
+      "mutation": "if-false at line 91",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 27.54s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 65,
+      "mutation": "const at line 137",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.66s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 66,
+      "mutation": "const at line 172",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.75s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 102,
+      "mutation": "cmp at line 264",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.43s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 106,
+      "mutation": "cmp at line 367",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.40s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 114,
+      "mutation": "bool at line 411",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.43s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 124,
+      "mutation": "cmp at line 199",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.86s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 141,
+      "mutation": "cmp at line 367",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.58s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 146,
+      "mutation": "cmp at line 387",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 23.74s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 150,
+      "mutation": "bool at line 463",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.80s"
+      ]
+    },
+    {
+      "file": "compare.py",
+      "site": 151,
+      "mutation": "bool at line 480",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.20s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 5,
+      "mutation": "if-false at line 63",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.47s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 7,
+      "mutation": "if-false at line 67",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.30s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 9,
+      "mutation": "if-false at line 70",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.30s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 11,
+      "mutation": "if-false at line 77",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.42s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 13,
+      "mutation": "if-false at line 87",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.37s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 15,
+      "mutation": "if-false at line 90",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.36s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 19,
+      "mutation": "if-false at line 136",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.22s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 27,
+      "mutation": "if-false at line 154",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 23.79s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 54,
+      "mutation": "if-true at line 205",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.51s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 57,
+      "mutation": "if-false at line 220",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.62s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 63,
+      "mutation": "if-false at line 237",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 23.79s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 67,
+      "mutation": "if-false at line 250",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 23.96s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 81,
+      "mutation": "if-false at line 277",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.88s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 89,
+      "mutation": "if-false at line 286",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.20s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 91,
+      "mutation": "if-false at line 294",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.36s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 99,
+      "mutation": "if-false at line 348",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.85s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 103,
+      "mutation": "if-false at line 363",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.36s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 104,
+      "mutation": "if-true at line 375",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.33s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 106,
+      "mutation": "if-true at line 36",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.94s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 112,
+      "mutation": "bool at line 70",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.99s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 114,
+      "mutation": "bool at line 86",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.49s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 115,
+      "mutation": "bool at line 87",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.81s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 124,
+      "mutation": "if-false at line 139",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.04s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 143,
+      "mutation": "if-false at line 230",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.38s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 145,
+      "mutation": "bool at line 237",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.05s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 156,
+      "mutation": "bool at line 277",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.45s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 172,
+      "mutation": "if-false at line 365",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.59s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 173,
+      "mutation": "cmp at line 375",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.62s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 177,
+      "mutation": "cmp at line 79",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 29.48s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 187,
+      "mutation": "bool at line 139",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 27.38s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 195,
+      "mutation": "bool at line 230",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.77s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 203,
+      "mutation": "if-false at line 327",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 28.34s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 209,
+      "mutation": "if-true at line 367",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 28.41s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 210,
+      "mutation": "if-false at line 367",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 28.25s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 213,
+      "mutation": "if-false at line 98",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.92s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 219,
+      "mutation": "const at line 176",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.76s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 227,
+      "mutation": "cmp at line 367",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 27.82s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 228,
+      "mutation": "if-true at line 369",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.95s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 229,
+      "mutation": "if-false at line 369",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 27.74s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 233,
+      "mutation": "if-false at line 101",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 27.40s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 237,
+      "mutation": "cmp at line 369",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.44s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 250,
+      "mutation": "if-false at line 107",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.14s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 257,
+      "mutation": "if-false at line 112",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.04s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 265,
+      "mutation": "bool at line 119",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.04s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 268,
+      "mutation": "if-false at line 122",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 26.70s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 271,
+      "mutation": "const at line 374",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 29.07s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 278,
+      "mutation": "if-false at line 126",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 27.55s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 280,
+      "mutation": "if-false at line 129",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.56s"
+      ]
+    },
+    {
+      "file": "typed.py",
+      "site": 282,
+      "mutation": "if-false at line 131",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.64s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 3,
+      "mutation": "if-false at line 92",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.59s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 17,
+      "mutation": "if-false at line 41",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.82s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 19,
+      "mutation": "if-false at line 71",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.92s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 21,
+      "mutation": "if-false at line 83",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.08s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 26,
+      "mutation": "bool at line 41",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.97s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 37,
+      "mutation": "const at line 38",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 25.00s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 43,
+      "mutation": "const at line 42",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.38s"
+      ]
+    },
+    {
+      "file": "gate.py",
+      "site": 54,
+      "mutation": "bool at line 78",
+      "killed": false,
+      "tail": [
+        "155 passed, 2 skipped in 24.35s"
+      ]
+    }
+  ]
+}

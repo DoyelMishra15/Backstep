@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.aws-sam/
+app/current/
+reports/
+.backstep-versions.json
+*.egg-info/
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key

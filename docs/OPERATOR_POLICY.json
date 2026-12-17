@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "ReadStackOutputs", "Effect": "Allow", "Action": "cloudformation:DescribeStacks", "Resource": "arn:aws:cloudformation:REGION:ACCOUNT_ID:stack/STACK_NAME/*"},
+    {"Sid": "InspectAndInvokeFunctions", "Effect": "Allow",
+     "Action": ["lambda:InvokeFunction", "lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:ListVersionsByFunction"],
+     "Resource": ["arn:aws:lambda:REGION:ACCOUNT_ID:function:STACK_NAME-target", "arn:aws:lambda:REGION:ACCOUNT_ID:function:STACK_NAME-target:*",
+                  "arn:aws:lambda:REGION:ACCOUNT_ID:function:STACK_NAME-runner", "arn:aws:lambda:REGION:ACCOUNT_ID:function:STACK_NAME-runner:*"]},
+    {"Sid": "ScratchTableOnly", "Effect": "Allow",
+     "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Scan", "dynamodb:DescribeTable", "dynamodb:ListTagsOfResource"],
+     "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/SCRATCH_TABLE"},
+    {"Sid": "ResultsBucketObjects", "Effect": "Allow",
+     "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:DeleteObjectVersion"],
+     "Resource": "arn:aws:s3:::RESULTS_BUCKET/*"},
+    {"Sid": "ResultsBucketListing", "Effect": "Allow",
+     "Action": ["s3:ListBucket", "s3:ListBucketVersions", "s3:GetBucketPublicAccessBlock"],
+     "Resource": "arn:aws:s3:::RESULTS_BUCKET"}
+  ]
+}
