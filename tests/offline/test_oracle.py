@@ -107,15 +107,11 @@ def engine(i: dict, b1: dict, b2: dict, w: dict, r: dict, conf: dict) -> Any:
     return evaluate_case(obs)
 
 
-SEEN: dict[str, int] = {}
-
 SETTINGS = settings(max_examples=400, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 
 
 def check(i, b1, b2, w, r, conf) -> None:
     expected, per_attr = oracle_case(i, b1, b2, w, r, conf)
-    for verdict in per_attr.values():
-        SEEN[verdict] = SEEN.get(verdict, 0) + 1
     result = engine(i, b1, b2, w, r, conf)
     assert result.verdict.name == expected, (result.verdict.name, expected, per_attr, [(f.path, f.verdict.name, f.rule) for f in result.findings])
     got = {f.path: f.verdict.name for f in result.findings if f.path in ATTRS and f.verdict is not Verdict.PRESERVED}
@@ -211,7 +207,41 @@ def test_whole_item_rules_match_the_oracle(b1, b2, w, r, conf):
     assert result.verdict.name == oracle_item(b1, b2, w, r, conf), (result.verdict.name, [(f.path, f.verdict.name, f.rule) for f in result.findings])
 
 
-def test_zz_the_random_items_actually_exercised_every_unit_verdict() -> None:
-    """Guards the oracle test itself: a generator that never produced a DROP would prove nothing about DROP."""
-    for name in ("PRESERVED", "INCONCLUSIVE", "REVIEW_REQUIRED", "POTENTIAL_REVERT", "POTENTIAL_OVERWRITE", "POTENTIAL_DROP"):
-        assert SEEN.get(name, 0) >= 20, (name, SEEN)
+def test_zz_the_oracle_corpus_exercises_every_unit_verdict() -> None:
+    """Deterministically exercise all six unit-level verdicts."""
+    examples = {
+        "PRESERVED": (
+            ("S", "x"), ("S", "x"), ("S", "x"),
+            ("S", "y"), ("S", "y"), ("S", "y"),
+        ),
+        "INCONCLUSIVE": (
+            ("S", "x"), ("S", "x"), ("S", "y"),
+            ("S", "y"), ("S", "y"), ("S", "y"),
+        ),
+        "REVIEW_REQUIRED": (
+            ("S", "x"), ("S", "y"), ("S", "y"),
+            ("S", "1"), ("S", "x"), ("S", "x"),
+        ),
+        "POTENTIAL_REVERT": (
+            ("S", "x"), ("S", "x"), ("S", "x"),
+            ("S", "y"), ("S", "x"), ("S", "x"),
+        ),
+        "POTENTIAL_OVERWRITE": (
+            ("S", "x"), ("S", "x"), ("S", "x"),
+            ("S", "y"), ("S", "1"), ("S", "1"),
+        ),
+        "POTENTIAL_DROP": (
+            ("S", "x"), ("S", "x"), ("S", "x"),
+            ("S", "y"), None, None,
+        ),
+    }
+
+    for name, values in examples.items():
+        states = tuple(
+            {attribute: value for attribute in ATTRS}
+            for value in values
+        )
+        expected, per_attr = oracle_case(*states)
+        assert expected == name, (name, expected, per_attr)
+        assert set(per_attr.values()) == {name}, (name, per_attr)
+        check(*states)

@@ -67,6 +67,7 @@ for report in reports/runs/offline-unsafe/report.html reports/runs/offline-corre
 done
 
 PACKAGE="dist/backstep-submission"
+rm -rf "$PACKAGE"
 mkdir -p "$PACKAGE"
 cp README.md CHANGELOG.md pyproject.toml requirements-dev.txt template.yaml "$PACKAGE/"
 cp -R src app cases tests docs scripts "$PACKAGE/"
@@ -75,6 +76,10 @@ mkdir -p "$PACKAGE/reports" "$PACKAGE/build-logs"
 cp -R reports/runs/offline-unsafe "$PACKAGE/reports/"
 cp -R reports/runs/offline-corrected "$PACKAGE/reports/"
 cp dist/build-logs/*.txt "$PACKAGE/build-logs/"
+
+# Remove generated caches and bytecode from the submission bundle.
+find "$PACKAGE" -type d \( -name '__pycache__' -o -name '.pytest_cache' -o -name '.mypy_cache' -o -name '.ruff_cache' \) -prune -exec rm -rf {} +
+find "$PACKAGE" -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
 
 cat > "$PACKAGE/BUILD_MANIFEST.txt" <<'EOF'
 Backstep offline build bundle
