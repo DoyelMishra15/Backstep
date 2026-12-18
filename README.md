@@ -1,10 +1,12 @@
 # Backstep
 
+[![Backstep CI](https://github.com/DoyelMishra15/Backstep/actions/workflows/ci.yml/badge.svg)](https://github.com/DoyelMishra15/Backstep/actions/workflows/ci.yml)
+
 **Know what your rollback could destroy before it happens.**
 
 Backstep checks whether rolling an AWS Lambda function back to an older published version would erase, revert or corrupt data that the newer version wrote to DynamoDB. It runs both real published versions against a scratch table and compares what the old version does to *new* data with what it does to *original* data.
 
-> Status: v0.5.0. The last recorded offline run in `docs/RESULTS.md` reports **569 passed, 92 skipped, 12 deselected** (Python 3.12; in-memory fakes and moto emulator). These are recorded results and have not yet been rerun in this Codespace. **Real-AWS verification has not been run.**
+> Status: v0.5.0. The latest verified offline build reports **569 passed, 92 skipped, 12 deselected** on Python 3.12. Ruff, strict mypy, SAM validation, both Lambda package builds, and both offline safety demos also passed. These checks use offline simulations, in-memory fakes and Moto; they are not evidence of live AWS behavior. **Real-AWS verification has not been run.**
 
 ## The idea in one picture
 
@@ -23,11 +25,19 @@ For every attribute, Backstep compares I, B, B', W and R and gives a verdict: `P
 pip install -e '.[dev]'
 backstep demo --pair unsafe      # real engine + real sample handlers, in-memory fakes. Exit code 1 (FAIL)
 backstep demo --pair corrected   # exit code 2 (needs acknowledgement: 1 review, 2 inconclusive)
-open reports/offline-demo/runs/offline-unsafe/report.html
-pytest  # rerun; see docs/RESULTS.md for the last recorded baseline
+# HTML reports: reports/runs/offline-unsafe/report.html and reports/runs/offline-corrected/report.html
+pytest  # rerun the offline test suite
 ```
 
 The demo is labelled OFFLINE SIMULATION in its output and report. It is not evidence about DynamoDB or Lambda.
+
+## Automated CI
+
+GitHub Actions runs `.github/workflows/ci.yml` on pushes to `main`, pull requests targeting `main`, and manual dispatches.
+
+The workflow installs Python 3.12 and the development dependencies, then runs the reproducible build script. This includes dependency checks, Ruff, strict mypy, the offline test suite, SAM template validation, both Lambda package builds, and both safety demonstrations.
+
+Successful runs upload `backstep-submission.zip` and build logs as downloadable artifacts retained for 14 days. The workflow requires no AWS credentials and does not deploy cloud resources.
 
 ## Run it on real AWS (GitHub Codespaces or any shell)
 
