@@ -1,0 +1,173 @@
+name: Deploy Backstep Demo
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    env:
+      SAM_CLI_TELEMETRY: "0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-dev.txt
+
+      - name: Install Backstep dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Set up AWS SAM CLI
+        uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
+          token: ${{ github.token }}
+
+      - name: Build and test Backstep offline
+        run: bash scripts/build_submission.sh
+
+      - name: Prepare public demo website
+        run: |
+          mkdir -p site/reports
+
+          cp reports/runs/offline-unsafe/report.html site/reports/unsafe.html
+          cp reports/runs/offline-corrected/report.html site/reports/corrected.html
+          cp dist/backstep-submission.zip site/backstep-submission.zip
+
+          cat > site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="description" content="Backstep analyzes AWS Lambda rollback safety and potential DynamoDB data integrity risks.">
+            <title>Backstep | Rollback Safety</title>
+            <style>
+              * { box-sizing: border-box; }
+              body {
+                margin: 0; background: #0b1020; color: #edf1ff;
+                font-family: Inter, system-ui, sans-serif; line-height: 1.6;
+              }
+              .wrap { max-width: 1000px; margin: auto; padding: 55px 24px; }
+              .tag { color: #9daeff; letter-spacing: 3px; font-size: 12px; font-weight: 700; }
+              h1 { font-size: clamp(42px, 8vw, 76px); line-height: 1.05; margin: 20px 0; }
+              h1 span { color: #a5adff; }
+              .lead { color: #b7c0d8; font-size: 19px; max-width: 720px; }
+              .panel {
+                background: #151d32; border: 1px solid #293653;
+                border-radius: 18px; padding: 25px; margin-top: 24px;
+              }
+              .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 16px; }
+              .status { color: #81e6bd; font-weight: 700; }
+              .warning { color: #ffc77d; font-weight: 700; }
+              a {
+                display: inline-block; color: #c7ceff; border: 1px solid #6574bd;
+                padding: 11px 17px; border-radius: 10px; text-decoration: none;
+                margin: 8px 8px 0 0;
+              }
+              a:hover { background: #293653; }
+              .muted { color: #9caac6; font-size: 14px; }
+              footer { margin-top: 55px; border-top: 1px solid #293653; padding-top: 20px; }
+            </style>
+          </head>
+          <body>
+            <main class="wrap">
+              <div class="tag">BACKSTEP / ROLLBACK SAFETY</div>
+              <h1>Know what your <span>rollback</span> could destroy.</h1>
+              <p class="lead">
+                Backstep analyzes whether reverting an AWS Lambda function to an
+                older version could erase, revert, or overwrite data written by
+                a newer version in DynamoDB.
+              </p>
+
+              <section class="panel">
+                <div class="tag">VERIFIED OFFLINE BUILD</div>
+                <h2>Build, test and inspect.</h2>
+                <p class="status">569 tests passed · Python 3.12</p>
+                <p class="muted">
+                  Recorded offline baseline: 569 passed, 92 skipped and
+                  12 deselected. The deployment workflow reruns the checks.
+                </p>
+              </section>
+
+              <section class="grid">
+                <article class="panel">
+                  <div class="warning">UNSAFE SCENARIO · FAIL</div>
+                  <h2>Rollback risk detected</h2>
+                  <p class="muted">
+                    Demonstrates how an older Lambda version can remove
+                    attributes written by a newer version.
+                  </p>
+                  <a href="reports/unsafe.html">Open unsafe report</a>
+                </article>
+
+                <article class="panel">
+                  <div class="status">CORRECTED SCENARIO · REVIEW</div>
+                  <h2>Safer rollback</h2>
+                  <p class="muted">
+                    Demonstrates preserved data, alongside findings that
+                    still require acknowledgement or review.
+                  </p>
+                  <a href="reports/corrected.html">Open corrected report</a>
+                </article>
+              </section>
+
+              <section class="panel">
+                <div class="tag">PROJECT RESOURCES</div>
+                <h2>Explore Backstep</h2>
+                <a href="backstep-submission.zip">Download submission ZIP</a>
+                <a href="https://github.com/DoyelMishra15/Backstep">Source code on GitHub</a>
+                <a href="https://github.com/DoyelMishra15/Backstep/actions">Build history</a>
+              </section>
+
+              <footer class="muted">
+                <strong>Important:</strong> This website presents offline
+                simulations using the Backstep engine and sample handlers.
+                It is not a live AWS deployment and does not verify behavior
+                in a real AWS account. No AWS credentials or cloud resources
+                are used by this publishing workflow.
+                <br><br>
+                Backstep · Python · AWS SAM · Lambda · DynamoDB · S3
+              </footer>
+            </main>
+          </body>
+          </html>
+          HTML
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
