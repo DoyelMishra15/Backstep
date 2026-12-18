@@ -59,6 +59,8 @@ jobs:
           cp reports/runs/offline-unsafe/report.html site/reports/unsafe.html
           cp reports/runs/offline-corrected/report.html site/reports/corrected.html
           cp dist/backstep-submission.zip site/backstep-submission.zip
+          mkdir -p site/evidence
+          cp docs/evidence/floci-2026-12-18.json site/evidence/floci-2026-12-18.json
 
           cat > site/index.html <<'HTML'
           <!DOCTYPE html>
@@ -114,6 +116,19 @@ jobs:
                   Recorded offline baseline: 569 passed, 92 skipped and
                   12 deselected. The deployment workflow reruns the checks.
                 </p>
+              </section>
+
+              <section class="panel">
+                <div class="tag">FLOCI AWS EMULATOR INTEGRATION</div>
+                <h2>Infrastructure deployed and integration-tested.</h2>
+                <p class="status">13 checks passed · 0 failed · 0 skipped</p>
+                <p class="muted">
+                  Backstep was deployed locally using AWS SAM into Floci.
+                  Both Lambda functions, all three published versions,
+                  DynamoDB, S3 and the runner Lambda passed integration checks.
+                  Result: EMULATOR_ONLY, not real-AWS verification.
+                </p>
+                <a href="evidence/floci-2026-12-18.json">View verification evidence</a>
               </section>
 
               <section class="grid">

@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "engine_version": "0.5.0",
+  "environment": "floci",
+  "started_at": "2026-12-18T13:33:58Z",
+  "finished_at": "2026-12-18T13:34:08Z",
+  "region": "us-east-1",
+  "account": "********0000",
+  "versions": {
+    "unsafe_old": "1",
+    "corrected_old": "2",
+    "new": "3"
+  },
+  "checks": [
+    {
+      "name": "identity",
+      "claim": "AWS credentials work; account and region are known",
+      "status": "PASS",
+      "evidence": {
+        "account": "********0000",
+        "arn_type": "iam",
+        "region": "us-east-1"
+      },
+      "seconds": 0.0
+    },
+    {
+      "name": "scratch_table",
+      "claim": "the configured table is the tagged scratch table",
+      "status": "PASS",
+      "evidence": {
+        "table": "backstep-ScratchTable-2d28cab96ade",
+        "arn_matches": true,
+        "items_at_start": 0,
+        "empty_at_start": true
+      },
+      "seconds": 0.05
+    },
+    {
+      "name": "published_versions",
+      "claim": "numeric published versions exist, differ in code, and point at the scratch table",
+      "status": "PASS",
+      "evidence": {
+        "versions": {
+          "unsafe_old": {
+            "number": "1",
+            "code_sha256": "binhDg68KN2RYq9OOiBsz6dMLBIFQZ6vXd+CKFeYOdk=",
+            "app_label": "v1",
+            "table_env": "backstep-ScratchTable-2d28cab96ade"
+          },
+          "corrected_old": {
+            "number": "2",
+            "code_sha256": "XSBoEzqR4RxdmkCoj3KR+lV43TRtWUbKL/dts02ynec=",
+            "app_label": "v1p",
+            "table_env": "backstep-ScratchTable-2d28cab96ade"
+          },
+          "new": {
+            "number": "3",
+            "code_sha256": "qPtc3NaDhBgvkzbqToflK4fYcUukE93SSQeHJKE25gg=",
+            "app_label": "v2",
+            "table_env": "backstep-ScratchTable-2d28cab96ade"
+          }
+        }
+      },
+      "seconds": 0.02
+    },
+    {
+      "name": "explicit_invocation",
+      "claim": "each version is invoked by number and ExecutedVersion equals the qualifier",
+      "status": "PASS",
+      "evidence": {
+        "invocations": {
+          "unsafe_old": {
+            "qualifier": "1",
+            "executed_version": "1",
+            "request_id": "11cbdfea-8e04-4327-83ae-0565c5658359"
+          },
+          "corrected_old": {
+            "qualifier": "2",
+            "executed_version": "2",
+            "request_id": "f7eeadf3-ee07-4aaf-8af5-8124215d0303"
+          },
+          "new": {
+            "qualifier": "3",
+            "executed_version": "3",
+            "request_id": "3222be18-7a9c-4eed-8094-22e59d80ae83"
+          }
+        }
+      },
+      "seconds": 0.1
+    },
+    {
+      "name": "dynamodb_types",
+      "claim": "all DynamoDB types round-trip exactly through DynamoDB",
+      "status": "PASS",
+      "evidence": {
+        "types_round_tripped": [
+          "B",
+          "BOOL",
+          "BS",
+          "L",
+          "M",
+          "N",
+          "NS",
+          "NULL",
+          "S",
+          "SS"
+        ],
+        "attributes": 14
+      },
+      "seconds": 0.02
+    },
+    {
+      "name": "lease",
+      "claim": "a second run cannot take the table while a run holds it",
+      "status": "PASS",
+      "evidence": {
+        "second_run_blocked": true,
+        "message": "scratch table is in use by run 'verify-lease-a'; its lease can be taken over in about 150 s"
+      },
+      "seconds": 0.04
+    },
+    {
+      "name": "s3_reports",
+      "claim": "reports can be written to, read from and removed from S3 with server-side encryption",
+      "status": "PASS",
+      "evidence": {
+        "key": "verify/1797600839-a52dad93/probe.json",
+        "version_id": null,
+        "encryption": "AES256",
+        "probe_removed": true
+      },
+      "seconds": 0.02
+    },
+    {
+      "name": "s3_public_access",
+      "claim": "the results bucket blocks all public access",
+      "status": "PASS",
+      "evidence": {
+        "public_access_block": "all four settings enabled"
+      },
+      "seconds": 0.0
+    },
+    {
+      "name": "unsafe_pair",
+      "claim": "planted incompatibilities are detected and verdicts match the hand-written expectations",
+      "status": "PASS",
+      "evidence": {
+        "run_id": "verify-unsafe-1797600839",
+        "gate": "FAIL",
+        "counts": {
+          "ROLLBACK_CRASH": 1,
+          "POTENTIAL_DROP": 4,
+          "POTENTIAL_OVERWRITE": 2,
+          "POTENTIAL_REVERT": 2,
+          "REVIEW_REQUIRED": 2,
+          "INCONCLUSIVE": 2,
+          "PRESERVED": 2
+        },
+        "cases": 15,
+        "expectations_checked": 15,
+        "invocations": 71,
+        "executed_version_checked": 71,
+        "code_sha256": {
+          "old": "binhDg68KN2RYq9O",
+          "new": "qPtc3NaDhBgvkzbq"
+        },
+        "manifest_digest": "f029e20248656e5a"
+      },
+      "seconds": 2.6
+    },
+    {
+      "name": "corrected_pair",
+      "claim": "the corrected old version shows no loss and matches expectations",
+      "status": "PASS",
+      "evidence": {
+        "run_id": "verify-corrected-1797600841",
+        "gate": "NEEDS_ACKNOWLEDGEMENT",
+        "counts": {
+          "REVIEW_REQUIRED": 1,
+          "INCONCLUSIVE": 2,
+          "PRESERVED": 12
+        },
+        "cases": 15,
+        "expectations_checked": 15,
+        "invocations": 61,
+        "executed_version_checked": 61,
+        "code_sha256": {
+          "old": "XSBoEzqR4RxdmkCo",
+          "new": "qPtc3NaDhBgvkzbq"
+        },
+        "manifest_digest": "bfc823579e39f477"
+      },
+      "seconds": 1.71
+    },
+    {
+      "name": "stale_rejection",
+      "claim": "results bound to different inputs are rejected on resume",
+      "status": "PASS",
+      "evidence": {
+        "rejected": true,
+        "reason": "run 'verify-stale-1797600843' already has results bound to different inputs; use a new run id. baseline_runs: stored 2, now 3"
+      },
+      "seconds": 0.33
+    },
+    {
+      "name": "runner_lambda",
+      "claim": "the runner Lambda completes a run and publishes the report to S3",
+      "status": "PASS",
+      "evidence": {
+        "run_id": "floci-runner-1797600843-1d67b4",
+        "state": "COMPLETE",
+        "s3_report": true
+      },
+      "seconds": 5.06
+    },
+    {
+      "name": "final_cleanup",
+      "claim": "the scratch table is empty and the lease released",
+      "status": "PASS",
+      "evidence": {
+        "items_in_table": 0
+      },
+      "seconds": 0.01
+    }
+  ],
+  "summary": {
+    "PASS": 13,
+    "FAIL": 0,
+    "SKIPPED": 0
+  },
+  "outcome": "EMULATOR_ONLY",
+  "all_passed": true
+}

@@ -6,7 +6,7 @@
 
 Backstep checks whether rolling an AWS Lambda function back to an older published version would erase, revert or corrupt data that the newer version wrote to DynamoDB. It runs both real published versions against a scratch table and compares what the old version does to *new* data with what it does to *original* data.
 
-> Status: v0.5.0. The latest verified offline build reports **569 passed, 92 skipped, 12 deselected** on Python 3.12. Ruff, strict mypy, SAM validation, both Lambda package builds, and both offline safety demos also passed. These checks use offline simulations, in-memory fakes and Moto; they are not evidence of live AWS behavior. **Real-AWS verification has not been run.**
+> Status: v0.5.0. The offline build reports **569 passed, 92 skipped, 12 deselected** on Python 3.12. A separate Floci AWS-emulator integration run passed **13/13 verification checks**, including published Lambda version invocation, DynamoDB operations, S3 reports and runner Lambda execution. The recorded outcome is `EMULATOR_ONLY`; **real-AWS verification has not been run.** See [Floci evidence](docs/evidence/floci-2026-12-18.json) and [detailed results](docs/RESULTS.md).
 
 ## The idea in one picture
 

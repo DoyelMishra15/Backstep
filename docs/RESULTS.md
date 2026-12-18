@@ -1,6 +1,6 @@
 # Results
 
-Three tiers of evidence. Only the last counts as AWS evidence, and it has not been produced.
+Four tiers of evidence. Only real-AWS verification counts as AWS evidence.
 
 ## Tier 1 and 2: offline (executed)
 Environment: Python 3.12, hand-written in-memory fakes (F) and the moto AWS emulator (E). The Lambda service is faked in both.
@@ -23,7 +23,48 @@ Honest notes: the matrix expectations were written by the same author as the eng
 
 **Accessibility** (axe-core 4.10.2, Chromium, 2 reports × light/dark × 1280/375 px): 0 violations; one real overflow bug found and fixed. Automated tooling only; no screen-reader testing.
 
-## Tier 3: real AWS — NOT RUN
+
+## Tier 3: Floci AWS emulator — PASSED (2026-12-18)
+
+Environment: Floci 2.7.0 Community, Docker 29.10.2, Python 3.12.16,
+AWS SAM CLI 1.175.0, region us-east-1. The stack was deployed locally
+using dummy credentials and the Floci endpoint.
+
+Published Lambda versions: 1 (unsafe v1), 2 (corrected v1p), 3 (new v2).
+The CloudFormation stack, DynamoDB table, S3 bucket, IAM roles and both
+Lambda functions were created in the emulator.
+
+| Verification check | Result |
+|---|---|
+| identity | PASS |
+| scratch_table | PASS |
+| published_versions | PASS |
+| explicit_invocation | PASS |
+| dynamodb_types | PASS |
+| lease | PASS |
+| s3_reports | PASS |
+| s3_public_access | PASS |
+| unsafe_pair | PASS |
+| corrected_pair | PASS |
+| stale_rejection | PASS |
+| runner_lambda | PASS |
+| final_cleanup | PASS |
+
+**Final result: 13 PASS, 0 FAIL, 0 SKIPPED — EMULATOR_ONLY.**
+
+Evidence: `docs/evidence/floci-2026-12-18.json`
+
+The first verification attempt experienced a transient synchronous Lambda
+invocation timeout. After warming the three versions and using a 60-second
+Lambda client read timeout, the complete verification passed.
+
+This demonstrates integration with the Floci emulator, including actual
+Lambda execution and S3 report publishing. It is not proof of behavior
+on real AWS.
+
+## Tier 4: real AWS — NOT RUN
+
+
 Run `backstep verify-aws --with-runner` and `pytest -m aws`, then copy the table from the evidence file here. Until then every row is "not run".
 
 | Check (verify-aws name) | Result |
